@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spotifit</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#060a0f;--card:#111b27;--line:#24465c;--cyan:#00c7ff;--blue:#1086fe;--text:#fff;--muted:#929daa}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:var(--bg);color:var(--text);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));overflow-x:hidden}
+.blob{position:fixed;width:55vmax;height:55vmax;border-radius:50%;filter:blur(70px);opacity:.38;z-index:-1;animation:drift 18s ease-in-out infinite alternate}
+.a{background:var(--blue);top:-20vmax;right:-15vmax}
+.b{background:var(--cyan);bottom:-28vmax;left:-20vmax;animation-delay:-9s}
+@keyframes drift{to{transform:translate(8vmax,6vmax) scale(1.15)}}
+.glass{position:relative;width:min(100%,440px);border-radius:32px;background:radial-gradient(260px at var(--x,30%) var(--y,0%),#ffffff24,transparent 70%),linear-gradient(145deg,#ffffff1c,#111b2770 45%,#00c7ff14);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);border:1px solid #24465ccc;box-shadow:inset 0 1px 1px #ffffff70,inset 0 -12px 24px -16px #00c7ff90,0 24px 60px #0009}
+main{padding:36px 28px;text-align:center}
+.mark{width:84px;height:84px;margin:0 auto 18px;display:grid;place-items:center;border-radius:26px;background:#00c7ff1f;border:1px solid #00c7ff66;box-shadow:inset 0 1px 1px #fff8}
+h1{font-size:2.6rem;line-height:1.2}
+main p{color:var(--muted);margin-top:8px;line-height:1.7}
+.btn{display:block;margin-top:28px;padding:17px;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--blue));color:var(--bg);font-weight:700;font-size:1.15rem;text-decoration:none;box-shadow:inset 0 2px 2px #fff9,0 10px 30px #1086fe55}
+.btn:active{transform:scale(.98)}
+.btn[aria-disabled]{filter:grayscale(1);opacity:.5;pointer-events:none}
+a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#meta{font-size:.9rem;margin-top:14px}
+#banner{display:flex;gap:12px;align-items:center;padding:14px 18px;border-radius:22px;border-color:var(--cyan);animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+#banner[hidden]{display:none}
+#banner div{flex:1}
+#banner small{display:block;color:var(--muted);white-space:pre-line}
+@keyframes pop{from{opacity:0;transform:translateY(-20px) scale(.92)}}
+button{font:inherit;color:var(--text);background:#ffffff14;border:1px solid #ffffff30;border-radius:99px;padding:6px 16px;cursor:pointer}
+details{color:var(--muted);text-align:start;margin-top:22px;line-height:1.8;font-size:.92rem}
+summary{cursor:pointer;color:var(--cyan)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="blob a"></div><div class="blob b"></div>
+<div id="banner" class="glass" role="status" hidden>
+  <div><b id="bTitle"></b><small id="bNotes"></small></div>
+  <button id="close">✕</button>
+</div>
+<main class="glass">
+  <div class="mark"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#00c7ff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 8l8 8M4 9l5-5M2.5 12.5l2 2M15 20l5-5M19.5 9.5l2 2"/></svg></div>
+  <h1>Spotifit</h1>
+  <p data-t="tag"></p>
+  <a id="dl" class="btn" aria-disabled="true" data-t="dl"></a>
+  <p id="meta"></p>
+  <details><summary data-t="how"></summary><p data-t="steps"></p></details>
+</main>
+<button id="lang"></button>
+<script>
+const T={
+ar:{tag:"مدربك الصوتي الذكي. هل أنت مستعد لتتفوق على نفسك؟",dl:"تنزيل التطبيق",how:"طريقة التثبيت على أندرويد",steps:"نزّل الملف ثم افتحه. إذا طلب الهاتف الإذن، اسمح للمتصفح بتثبيت التطبيقات من هذا المصدر، ثم اضغط «تثبيت».",up:"تحديث جديد متاح: الإصدار ",meta:(v,s)=>`الإصدار ${v}، الحجم ${s} ميجابايت`,soon:"النسخة قادمة قريباً",err:"تعذر تحميل معلومات الإصدار. أعد تحميل الصفحة.",other:"English",close:"إغلاق"},
+en:{tag:"Your smart voice coach. Ready to beat yourself?",dl:"Download the app",how:"How to install on Android",steps:"Download the file and open it. If your phone asks, allow your browser to install apps from this source, then tap Install.",up:"New update available: version ",meta:(v,s)=>`Version ${v}, ${s} MB`,soon:"The first release is coming soon",err:"Couldn’t load the version info. Reload the page.",other:"العربية",close:"Dismiss"}};
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+let lang=store.get("lang")||"ar",info=null,failed=false;
+
+function render(){
+  const t=T[lang];
+  document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t[e.dataset.t]);
+  $("lang").textContent=t.other;$("close").ariaLabel=t.close;
+  const v=info?.version;
+  $("meta").textContent=v?t.meta(v,info.size):failed?t.err:info?t.soon:"";
+  if(v){$("dl").href=info.file;$("dl").removeAttribute("aria-disabled")}
+  // 1.0.0 is the launch, so it is not announced as an update
+  $("banner").hidden=!v||v==="1.0.0"||store.get("seen")===v;
+  if(v){$("bTitle").textContent=t.up+v;$("bNotes").textContent=info.notes}
+}
+async function check(){
+  try{const r=await fetch("/api/latest",{cache:"no-store"});if(!r.ok)throw 0;info=await r.json();failed=false}
+  catch{failed=true}
+  render();
+}
+function seen(){if(info?.version){store.set("seen",info.version);$("banner").hidden=true}}
+$("close").onclick=seen;$("dl").onclick=seen;
+$("lang").onclick=()=>{lang=lang==="ar"?"en":"ar";store.set("lang",lang);render()};
+document.querySelectorAll(".glass").forEach(el=>el.onpointermove=e=>{const r=el.getBoundingClientRect();el.style.setProperty("--x",e.clientX-r.left+"px");el.style.setProperty("--y",e.clientY-r.top+"px")});
+render();check();
+setInterval(check,300000);
+</script>
+</body>
+</html>
