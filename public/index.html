@@ -65,8 +65,8 @@ function render(){
   const v=info?.version;
   $("meta").textContent=v?t.meta(v,info.size):failed?t.err:info?t.soon:"";
   if(v){$("dl").href=info.file;$("dl").removeAttribute("aria-disabled")}
-  // 1.0.0 is the launch, so it is not announced as an update
-  $("banner").hidden=!v||v==="1.0.0"||store.get("seen")===v;
+  // 0.0.1 is the launch, so it is not announced as an update
+  $("banner").hidden=!v||v==="0.0.1"||store.get("seen")===v;
   if(v){$("bTitle").textContent=t.up+v;$("bNotes").textContent=info.notes}
 }
 async function check(){
